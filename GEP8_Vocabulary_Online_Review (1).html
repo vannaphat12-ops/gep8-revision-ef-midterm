@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEP 8 – Vocabulary Review</title>
+<style>
+:root{--navy:#173b63;--blue:#24639a;--pale:#eef4fb;--cream:#fff4e5;--green:#dff3e4;--red:#fde4e4}
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;font-family:Arial,sans-serif;color:#243447;line-height:1.5}
+.wrap{max-width:900px;margin:24px auto;padding:18px}
+header{background:var(--navy);color:white;padding:24px;border-radius:16px;margin-bottom:18px}
+h1{margin:0 0 6px;font-size:27px}header p{margin:0;color:#e3edf8}
+.section{background:white;border-radius:14px;padding:22px;margin:16px 0;box-shadow:0 2px 10px #142b4410}
+h2{color:var(--navy);margin:0 0 6px;font-size:22px}.instruction{color:#637487;margin:0 0 16px}
+.wordbox{background:var(--cream);padding:14px 16px;border-radius:10px;margin:12px 0 18px}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.word{background:white;border:1px solid #ecdcc6;border-radius:7px;padding:5px 10px}
+.q{padding:13px 14px;border:1px solid #e3e9f0;border-radius:10px;margin:12px 0;background:#fbfcfe}
+.q p{margin:0 0 9px;font-weight:600}
+select,input{font:inherit;padding:10px 12px;border:1px solid #bdc9d6;border-radius:8px;background:white;max-width:100%;width:min(100%,520px)}
+.choices{display:grid;gap:7px;margin-top:8px}
+.choice{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;border:1px solid #e0e7ef;border-radius:8px;background:white;cursor:pointer}
+.choice input{width:auto;margin:3px 0 0;flex:0 0 auto}
+.feedback{font-size:14px;font-weight:600;margin-top:8px}.correct{background:var(--green);border-color:#a6d8b2}.incorrect{background:var(--red);border-color:#e7aaaa}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+button{border:0;border-radius:9px;padding:12px 20px;font-size:16px;font-weight:700;cursor:pointer}
+#submit{background:var(--blue);color:white}#reset{background:#e5ebf2;color:#243447}
+#result{font-size:19px;font-weight:700;margin:16px 0;color:var(--navy)}
+.small{font-size:13px;color:#6b7b8c}
+@media(max-width:600px){.wrap{padding:10px}.section{padding:15px}header{padding:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>GEP 8 – Vocabulary Review</h1><p>English File • Units 9A–10C vocabulary practice</p></header>
+
+<section class="section">
+<h2>Part I – Vocabulary</h2>
+<p class="instruction">Read each instruction carefully. Submit your answers to check your work.</p>
+
+<h2 style="font-size:19px">Task 1 – Multiple choice</h2>
+<p class="instruction">Choose the best answer for each question.</p>
+<div id="task1"></div>
+</section>
+
+<section class="section">
+<h2>Task 2 – Complete the sentences</h2>
+<p class="instruction">Choose the correct verb from the word box. Use each verb once. There is ONE extra verb.</p>
+<div class="wordbox"><strong>Verb box:</strong><div class="words" id="verbbox"></div></div>
+<div id="task2"></div>
+</section>
+
+<section class="section">
+<h2>Task 3 – Phrasal verbs</h2>
+<p class="instruction">Complete each phrasal verb with ONE WORD. Type only the missing word.</p>
+<div id="task3"></div>
+</section>
+
+
+<section class="section">
+<h2>Part II – Grammar</h2>
+<p class="instruction">Grammar review: English File 9A–10C. Follow the instruction for each task.</p>
+
+<h2 style="font-size:19px">Task 1 – For, since and prepositions of movement</h2>
+<p class="instruction">Choose the correct word to complete each sentence.</p>
+<div id="g-task1"></div>
+
+<h2 style="font-size:19px;margin-top:24px">Task 2 – Present perfect or past simple</h2>
+<p class="instruction">Complete each sentence with the correct form of the verb in brackets. Write the complete verb form, including auxiliaries where needed.
+<br><strong>Example:</strong> I _____ (visit) London last year. → <em>visited</em>.</p>
+<div id="g-task2"></div>
+
+<h2 style="font-size:19px;margin-top:24px">Task 3 – Second conditional</h2>
+<p class="instruction">Complete each sentence using the correct form of the verb in brackets. Write the complete verb form or phrase.
+<br><strong>Example:</strong> If I _____ (be) you, I would apologise. → <em>were</em>.</p>
+<div id="g-task3"></div>
+
+<h2 style="font-size:19px;margin-top:24px">Task 4 – Mixed grammar MCQ</h2>
+<p class="instruction">Choose the correct answer. Questions cover grammar from Units 9–10.</p>
+<div id="g-task4"></div>
+</section>
+
+<div class="actions">
+<button id="submit" onclick="mark()">Submit answers</button>
+<button id="reset" onclick="resetAll()">Try again</button>
+</div>
+<div id="result" aria-live="polite"></div>
+<p class="small">Your answers are checked automatically. After submitting, you can see the correct answers for any mistakes.</p>
+</div>
+
+<script>
+const items=[];
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function addSelect(container,id,text,options,answer){
+ const box=document.createElement('div');box.className='q';box.id='box-'+id;
+ box.innerHTML=`<p>${text}</p><select id="${id}"><option value="">Select an answer…</option>${shuffle(options).map(x=>`<option value="${x}">${x}</option>`).join('')}</select><div class="feedback" id="fb-${id}"></div>`;
+ document.getElementById(container).appendChild(box);items.push({id,answer,kind:'select'});
+}
+function addInput(container,id,text,answer){
+ const box=document.createElement('div');box.className='q';box.id='box-'+id;
+ box.innerHTML=`<p>${text}</p><input id="${id}" type="text" autocomplete="off" placeholder="Write the correct verb form"><div class="feedback" id="fb-${id}"></div>`;
+ document.getElementById(container).appendChild(box);items.push({id,answer,kind:'input'});
+}
+function addMCQ(container,id,text,options,answer){
+ const box=document.createElement('div');box.className='q';box.id='box-'+id;
+ box.innerHTML=`<p>${text}</p><div class="choices">${shuffle(options).map((x,i)=>`<label class="choice"><input type="radio" name="${id}" value="${x}"><span>${String.fromCharCode(65+i)}. ${x}</span></label>`).join('')}</div><div class="feedback" id="fb-${id}"></div>`;
+ document.getElementById(container).appendChild(box);items.push({id,answer,kind:'radio'});
+}
+const mcqs=[
+["Which animal is a large wild cat with black stripes?",["lion","tiger","bear","leopard"],"tiger"],
+["Which animal has spots?",["leopard","bear","lion","tiger"],"leopard"],
+["What does “phobia” mean?",["a strong fear","a new discovery","a sport","a loud noise"],"a strong fear"],
+["If you are terrified, you are…",["very excited","extremely frightened","very tired","slightly worried"],"extremely frightened"],
+["Which activity uses a boat and oars?",["sailing","skiing","rowing","cycling"],"rowing"],
+["Which sport is played with a bat and ball?",["gymnastics","cricket","basketball","snowboarding"],"cricket"],
+["What does “invent” mean?",["to travel around","to create something new","to take care of","to stop working"],"to create something new"],
+["What does “graduate” mean?",["to start school","to complete a course successfully","to get married","to find a job"],"to complete a course successfully"],
+["A person from Sweden is…",["Swiss","Swedish","Scottish","Switzerland"],"Swedish"],
+["A person from Egypt is…",["Egypt","Egyptian","Egyptish","Egyptianer"],"Egyptian"]
+];
+mcqs.forEach((q,i)=>addMCQ('task1','m'+i,(i+1)+'. '+q[0],q[1],q[2]));
+
+const verbs=["discover","invent","design","explore","refuse","worry","scream","shake","freeze","tremble","retire"];
+document.getElementById('verbbox').innerHTML=shuffle(verbs).map(v=>`<span class="word">${v}</span>`).join('');
+const verbQs=[
+["Scientists hope to _____ a new planet one day.","discover"],
+["Who will _____ a machine that can clean the whole house?","invent"],
+["They want to _____ a new logo for the school club.","design"],
+["We are going to _____ the old castle this weekend.","explore"],
+["I had to _____ the invitation because I was busy.","refuse"],
+["Don't _____ about the exam. You have prepared well.","worry"],
+["The children began to _____ when they saw the big spider.","scream"],
+["The ground can _____ during an earthquake.","shake"],
+["Water can _____ when the temperature is very low.","freeze"],
+["My hands _____ when I feel very nervous.","tremble"]
+];
+verbQs.forEach((q,i)=>addSelect('task2','v'+i,(i+1)+'. '+q[0],verbs,q[1]));
+
+const phrasals=[
+["Please put _____ your coat. It's cold outside.","on"],
+["Can you put _____ your books after the lesson?","away"],
+["My older sister has to look _____ our little brother.","after"],
+["The alarm clock will go _____ at six o’clock.","off"],
+["Please turn _____ the music. It’s too loud.","down"],
+["Don't give _____! Keep trying.","up"],
+["I'm looking forward _____ seeing my cousins.","to"],
+["The plane will take _____ in ten minutes.","off"],
+["Could you turn _____ the television? I can't hear it.","up"]
+];
+phrasals.forEach((q,i)=>addInput('task3','p'+i,(i+1)+'. '+q[0],q[1]));
+
+
+// Grammar review questions
+const grammarTask1=[
+["I've lived in this town _____ 2020.",["for","since","across"],"since"],
+["She has worked here _____ five years.",["since","for","through"],"for"],
+["We have known each other _____ we were children.",["for","since","into"],"since"],
+["The train went _____ the tunnel.",["across","through","over"],"through"],
+["The ball went _____ the goalkeeper's head and into the goal.",["over","into","along"],"over"],
+["He drove _____ the car park and _____ the street.",["out of / along","into / over","across / through"],"out of / along"],
+["I ran _____ the bridge and _____ the park.",["over / across","into / out of","along / through"],"over / across"],
+["She has studied English _____ two years.",["since","for","from"],"for"],
+["The cat jumped _____ the box.",["out of","along","across"],"out of"],
+["They walked _____ the river for an hour.",["along","into","over"],"along"]
+];
+grammarTask1.forEach((q,i)=>addMCQ('g-task1','gt1-'+i,(i+1)+'. '+q[0],q[1],q[2]));
+
+const grammarTask2=[
+["I _____ (see) that film last weekend.","saw"],
+["She _____ (live) in Phnom Penh since 2021.","has lived"],
+["We _____ (not finish) our homework yet.","haven't finished"],
+["He _____ (go) to Japan in 2019.","went"],
+["How long _____ you _____ (know) your best friend?","have known"],
+["They _____ (buy) a new car two days ago.","bought"],
+["My sister _____ (never / ride) a horse.","has never ridden"],
+["I _____ (meet) the new teacher yesterday.","met"],
+["Tom _____ (work) at this school for ten years.","has worked"],
+["When _____ you _____ (arrive) home last night?","did arrive"]
+];
+grammarTask2.forEach((q,i)=>addInput('g-task2','gt2-'+i,(i+1)+'. '+q[0],q[1]));
+
+const grammarTask3=[
+["If I _____ (be) you, I would talk to the teacher.","were"],
+["If she had more free time, she _____ (learn) another language.","would learn"],
+["I would travel around the world if I _____ (have) enough money.","had"],
+["If he didn't feel afraid, he _____ (try) the activity.","would try"],
+["What _____ you _____ (do) if you saw a lion?","would you do"],
+["If we lived near the beach, we _____ (go) swimming every day.","would go"],
+["She _____ (not worry) so much if she were more confident.","wouldn't worry"],
+["If they _____ (know) the answer, they would tell us.","knew"],
+["I would buy that laptop if it _____ (be) cheaper.","were"],
+["If you could meet anyone famous, who _____ you _____ (meet)?","would you meet"]
+];
+grammarTask3.forEach((q,i)=>addInput('g-task3','gt3-'+i,(i+1)+'. '+q[0],q[1]));
+
+const grammarTask4=[
+["If I _____ more time, I'd learn to play the guitar.",["have","had","will have"],"had"],
+["We have lived here _____ 2018.",["for","since","during"],"since"],
+["The plane flew _____ the mountains.",["over","into","along"],"over"],
+["She _____ her grandparents last Sunday.",["has visited","visited","visit"],"visited"],
+["The emails _____ every morning.",["are sent","sent","are sending"],"are sent"],
+["You should turn _____ the TV if it's too loud.",["up","down","away"],"down"],
+["If he _____ taller, he would become a basketball player.",["is","were","will be"],"were"],
+["I _____ this book yet.",["didn't finish","haven't finished","don't finish"],"haven't finished"]
+];
+grammarTask4.forEach((q,i)=>addMCQ('g-task4','gt4-'+i,(i+1)+'. '+q[0],q[1],q[2]));
+
+function norm(s){return (s||'').trim().toLowerCase().replace(/[.!?]+$/,'').replace(/’/g,"'").replace(/\\s+/g,' ')}
+function mark(){
+ let score=0;
+ items.forEach(it=>{
+  const el=document.getElementById(it.id), box=document.getElementById('box-'+it.id), fb=document.getElementById('fb-'+it.id);
+  const val=it.kind==='radio' ? norm(document.querySelector(`input[name="${it.id}"]:checked`)?.value || '') : norm(el.value), ans=it.answer;
+  const ok=val===norm(ans);
+  if(ok){score++;box.classList.remove('incorrect');box.classList.add('correct');fb.textContent='✓ Correct';}
+  else{box.classList.remove('correct');box.classList.add('incorrect');fb.textContent='✗ Correct answer: '+ans;}
+ });
+ document.getElementById('result').textContent=`Your score: ${score} / ${items.length}`;
+}
+function resetAll(){
+ items.forEach(it=>{if(it.kind==='radio'){document.querySelectorAll(`input[name="${it.id}"]`).forEach(r=>r.checked=false);}else{const el=document.getElementById(it.id);el.value='';}document.getElementById('box-'+it.id).classList.remove('correct','incorrect');document.getElementById('fb-'+it.id).textContent='';});
+ document.getElementById('result').textContent='';
+ document.getElementById('verbbox').innerHTML=shuffle(verbs).map(v=>`<span class="word">${v}</span>`).join('');
+}
+</script>
+</body>
+</html>
